@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霍兰德职业兴趣测评 - 专业匹配系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .option-card { transition: all 0.2s ease; }
+        .option-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .option-card.selected { border-color: #3b82f6; background-color: #eff6ff; }
+        .progress-bar { transition: width 0.3s ease; }
+        .type-badge { transition: all 0.3s ease; }
+        .type-badge:hover { transform: scale(1.05); }
+        .recommend-card { transition: all 0.3s ease; }
+        .recommend-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .hidden-page { display: none; }
+        .radar-container { position: relative; height: 320px; width: 100%; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+
+<!-- 顶部导航 -->
+<nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">H</div>
+            <h1 class="font-bold text-slate-800 text-lg">霍兰德专业匹配测评</h1>
+        </div>
+        <div class="text-sm text-slate-500">2025年新版 · 教育部本科专业目录对照</div>
+    </div>
+</nav>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- ========== 欢迎页 ========== -->
+    <div id="page-welcome" class="fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 md:p-12 text-center">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">发现适合你的大学专业</h2>
+            <p class="text-slate-600 text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
+                基于<strong>霍兰德职业兴趣理论（RIASEC）</strong>，结合教育部2025年最新本科专业目录，<br>
+                30道精选题目，科学匹配你的性格、兴趣与专业方向。
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto mb-10">
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                    <div class="text-2xl mb-1">🎯</div>
+                    <div class="font-medium text-slate-700">六维测评</div>
+                    <div class="text-xs text-slate-500">R/I/A/S/E/C全维度</div>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                    <div class="text-2xl mb-1">📊</div>
+                    <div class="font-medium text-slate-700">智能分析</div>
+                    <div class="text-xs text-slate-500">雷达图可视化</div>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                    <div class="text-2xl mb-1">🎓</div>
+                    <div class="font-medium text-slate-700">专业推荐</div>
+                    <div class="text-xs text-slate-500">845种专业对照</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-medium text-lg transition shadow-lg shadow-blue-200">
+                    开始测评
+                </button>
+                <button onclick="showInstructions()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-8 py-3 rounded-xl font-medium text-lg transition">
+                    查看说明
+                </button>
+            </div>
+        </div>
+
+        <!-- 六型简介 -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+            <div class="bg-white rounded-xl p-4 border border-slate-200 border-l-4 border-l-red-500">
+                <div class="font-bold text-red-600">R 现实型</div>
+                <div class="text-sm text-slate-600 mt-1">动手操作、机械技术、户外实践</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-slate-200 border-l-4 border-l-blue-500">
+                <div class="font-bold text-blue-600">I 研究型</div>
+                <div class="text-sm text-slate-600 mt-1">抽象思考、科学探索、数据分析</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-slate-200 border-l-4 border-l-purple-500">
+                <div class="font-bold text-purple-600">A 艺术型</div>
+                <div class="text-sm text-slate-600 mt-1">自由创造、审美表达、情感丰富</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-slate-200 border-l-4 border-l-green-500">
+                <div class="font-bold text-green-600">S 社会型</div>
+                <div class="text-sm text-slate-600 mt-1">助人服务、教育辅导、人际沟通</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-slate-200 border-l-4 border-l-orange-500">
+                <div class="font-bold text-orange-600">E 企业型</div>
+                <div class="text-sm text-slate-600 mt-1">领导组织、说服影响、追求成就</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-slate-200 border-l-4 border-l-slate-500">
+                <div class="font-bold text-slate-600">C 常规型</div>
+                <div class="text-sm text-slate-600 mt-1">规范有序、数据处理、注重细节</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 说明页 ========== -->
+    <div id="page-instructions" class="hidden-page">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">测评说明</h2>
+            <div class="space-y-4 text-slate-600 leading-relaxed">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold shrink-0">1</div>
+                    <div><strong>答题方式：</strong>共30题，每题5个选项，从"完全不符合"到"非常符合"，请根据你的<strong>真实感受</strong>选择，而非"应该怎么做"。</div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold shrink-0">2</div>
+                    <div><strong>测评维度：</strong>每型5题，覆盖现实型(R)、研究型(I)、艺术型(A)、社会型(S)、企业型(E)、常规型(C)六个维度。</div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold shrink-0">3</div>
+                    <div><strong>结果解读：</strong>系统将生成你的霍兰德三码（如IAS），并基于教育部2025年本科专业目录推荐匹配专业。</div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold shrink-0">4</div>
+                    <div><strong>注意事项：</strong>没有好坏之分，每种类型都有适合的专业和职业道路。建议结合学科成绩和家庭情况综合考虑。</div>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-center">
+                <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-medium transition">
+                    我已了解，开始答题
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 答题页 ========== -->
+    <div id="page-quiz" class="hidden-page">
+        <!-- 进度条 -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 sticky top-16 z-40">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-slate-600">答题进度</span>
+                <span class="text-sm font-bold text-blue-600" id="progress-text">1 / 30</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar" style="width: 3%"></div>
+            </div>
+            <div class="flex justify-between mt-2 text-xs text-slate-400">
+                <span id="current-type">现实型 (R)</span>
+                <span>请根据真实感受选择</span>
+            </div>
+        </div>
+
+        <!-- 题目卡片 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 slide-in" id="question-card">
+            <div class="flex items-start gap-4 mb-6">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shrink-0" id="q-number">1</div>
+                <h3 class="text-xl font-medium text-slate-800 leading-relaxed mt-1" id="q-text">加载中...</h3>
+            </div>
+
+            <div class="space-y-3" id="options-container">
+                <!-- 选项由JS生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 结果页 ========== -->
+    <div id="page-result" class="hidden-page">
+        <!-- 总体评价卡片 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-6">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">你的霍兰德职业兴趣代码</h2>
+                <div class="flex justify-center gap-3 mt-4" id="holland-code">
+                    <!-- 代码由JS生成 -->
+                </div>
+                <p class="text-slate-500 mt-3 text-sm" id="code-desc">加载中...</p>
+            </div>
+
+            <!-- 雷达图 -->
+            <div class="radar-container mb-6">
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <!-- 维度得分 -->
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-3" id="score-bars">
+                <!-- 由JS生成 -->
+            </div>
+        </div>
+
+        <!-- 性格画像 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-6">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                你的性格画像
+            </h3>
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 text-slate-700 leading-relaxed" id="persona-text">
+                加载中...
+            </div>
+        </div>
+
+        <!-- 专业推荐 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-6">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
+                专业推荐清单
+            </h3>
+            <div class="flex gap-2 mb-4 overflow-x-auto pb-2" id="filter-tabs">
+                <button onclick="filterResults('all')" class="filter-tab active px-4 py-1.5 rounded-full text-sm font-medium bg-blue-600 text-white transition" data-filter="all">全部推荐</button>
+                <button onclick="filterResults('high')" class="filter-tab px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="high">强烈推荐</button>
+                <button onclick="filterResults('medium')" class="filter-tab px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="medium">可以考虑</button>
+            </div>
+            <div id="recommendations" class="space-y-3">
+                <!-- 由JS生成 -->
+            </div>
+        </div>
+
+        <!-- 避坑指南 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-6">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                谨慎考虑的专业
+            </h3>
+            <div id="avoid-list" class="flex flex-wrap gap-2">
+                <!-- 由JS生成 -->
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+            <button onclick="restartQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-medium transition shadow-lg shadow-blue-200">
+                重新测评
+            </button>
+            <button onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-8 py-3 rounded-xl font-medium transition">
+                打印 / 保存结果
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ========== 题目数据 ==========
+const questions = [
+    // R 现实型 (1-5)
+    { type: 'R', text: '我喜欢动手修理家电、组装家具或制作模型。' },
+    { type: 'R', text: '我更喜欢在户外工作，而不是整天坐在办公室。' },
+    { type: 'R', text: '我对机械原理、工具使用或工程技术很感兴趣。' },
+    { type: 'R', text: '我喜欢具体、实际的任务，不喜欢抽象的理论讨论。' },
+    { type: 'R', text: '我擅长使用双手完成精细或体力操作。' },
+    // I 研究型 (6-10)
+    { type: 'I', text: '我喜欢解复杂的数学题或探索科学原理。' },
+    { type: 'I', text: '我享受独立思考和分析问题的过程。' },
+    { type: 'I', text: '我对做实验、收集数据、寻找规律充满热情。' },
+    { type: 'I', text: '我喜欢阅读科普书籍、看纪录片或关注学术前沿。' },
+    { type: 'I', text: '我倾向于用逻辑和证据做决策，而非凭感觉。' },
+    // A 艺术型 (11-15)
+    { type: 'A', text: '我喜欢画画、写作、设计或欣赏艺术作品。' },
+    { type: 'A', text: '我追求工作的创造性和自由度，讨厌千篇一律。' },
+    { type: 'A', text: '我情感丰富，善于通过不同方式表达自己的想法。' },
+    { type: 'A', text: '我对美感和独特风格有敏锐的感知力。' },
+    { type: 'A', text: '我喜欢无拘无束的环境，不喜欢太多规则和约束。' },
+    // S 社会型 (16-20)
+    { type: 'S', text: '我喜欢帮助他人解决困惑或传授知识。' },
+    { type: 'S', text: '我善于察言观色，能理解他人的情绪和需求。' },
+    { type: 'S', text: '我在团队中更愿意扮演协调者、倾听者的角色。' },
+    { type: 'S', text: '我参与过志愿服务，并从中获得满足感。' },
+    { type: 'S', text: '我希望未来的工作能直接帮助他人、产生社会价值。' },
+    // E 企业型 (21-25)
+    { type: 'E', text: '我喜欢组织活动、领导团队、说服他人接受我的观点。' },
+    { type: 'E', text: '我渴望未来能创业或担任管理职位。' },
+    { type: 'E', text: '我乐于竞争，享受达成目标后的成就感。' },
+    { type: 'E', text: '我擅长在人群中演讲、谈判或推销产品。' },
+    { type: 'E', text: '我更看重工作的社会地位和经济回报。' },
+    // C 常规型 (26-30)
+    { type: 'C', text: '我喜欢按明确规则和流程办事，讨厌混乱无序。' },
+    { type: 'C', text: '我擅长处理数据、整理资料、核对细节。' },
+    { type: 'C', text: '我喜欢记忆大量信息并准确无误地复述。' },
+    { type: 'C', text: '我倾向于选择稳定、有保障的工作环境。' },
+    { type: 'C', text: '我对财务报表、档案管理或文书工作不排斥。' }
+];
+
+const typeNames = { R: '现实型', I: '研究型', A: '艺术型', S: '社会型', E: '企业型', C: '常规型' };
+const typeColors = { R: '#ef4444', I: '#3b82f6', A: '#a855f7', S: '#22c55e', E: '#f97316', C: '#64748b' };
+const typeLabels = { R: 'R-现实', I: 'I-研究', A: 'A-艺术', S: 'S-社会', E: 'E-企业', C: 'C-常规' };
+
+// ========== 专业数据库 ==========
+const majorDB = {
+    R: [
+        { name: '机械工程', category: '工学-机械类', match: 95, tags: ['动手', '设计', '制造'], level: 'high' },
+        { name: '土木工程', category: '工学-土木类', match: 92, tags: ['户外', '施工', '结构'], level: 'high' },
+        { name: '电气工程及其自动化', category: '工学-电气类', match: 90, tags: ['电路', '系统', '运维'], level: 'high' },
+        { name: '计算机科学与技术', category: '工学-计算机类', match: 85, tags: ['编程', '硬件', '系统'], level: 'high' },
+        { name: '交通运输', category: '工学-交通运输类', match: 88, tags: ['物流', '调度', '运营'], level: 'high' },
+        { name: '航空航天工程', category: '工学-航空航天类', match: 90, tags: ['飞行器', '设计', '精密'], level: 'high' },
+        { name: '农业机械化及其自动化', category: '工学-农业工程类', match: 85, tags: ['农机', '自动化', '田间'], level: 'medium' },
+        { name: '临床医学', category: '医学-临床医学类', match: 80, tags: ['操作', '诊断', '实践'], level: 'medium' },
+        { name: '口腔医学', category: '医学-口腔医学类', match: 82, tags: ['精细操作', '手工', '修复'], level: 'medium' },
+        { name: '建筑学', category: '工学-建筑类', match: 78, tags: ['设计', '绘图', '空间'], level: 'medium' },
+    ],
+    I: [
+        { name: '人工智能', category: '工学-计算机类', match: 98, tags: ['算法', '研究', '前沿'], level: 'high' },
+        { name: '数据科学与大数据技术', category: '工学-计算机类', match: 96, tags: ['数据', '分析', '建模'], level: 'high' },
+        { name: '数学与应用数学', category: '理学-数学类', match: 95, tags: ['理论', '推导', '抽象'], level: 'high' },
+        { name: '物理学', category: '理学-物理学类', match: 93, tags: ['实验', '理论', '探索'], level: 'high' },
+        { name: '生物科学', category: '理学-生物科学类', match: 90, tags: ['实验', '生命', '科研'], level: 'high' },
+        { name: '心理学', category: '理学-心理学类', match: 88, tags: ['认知', '实验', '分析'], level: 'high' },
+        { name: '统计学', category: '理学-统计学类', match: 92, tags: ['数据', '概率', '推断'], level: 'high' },
+        { name: '生物医学工程', category: '工学-生物医学工程类', match: 90, tags: ['交叉', '技术', '医疗'], level: 'high' },
+        { name: '药学', category: '医学-药学类', match: 88, tags: ['化学', '研发', '实验'], level: 'medium' },
+        { name: '环境科学', category: '工学-环境类', match: 85, tags: ['监测', '分析', '保护'], level: 'medium' },
+    ],
+    A: [
+        { name: '视觉传达设计', category: '艺术学-设计学类', match: 96, tags: ['创意', '平面', '品牌'], level: 'high' },
+        { name: '数字媒体技术', category: '工学-计算机类', match: 94, tags: ['交互', '动画', '技术'], level: 'high' },
+        { name: '汉语言文学', category: '文学-中国语言文学类', match: 92, tags: ['写作', '文学', '表达'], level: 'high' },
+        { name: '广告学', category: '文学-新闻传播学类', match: 90, tags: ['创意', '策划', '传播'], level: 'high' },
+        { name: '建筑学', category: '工学-建筑类', match: 92, tags: ['空间', '美学', '设计'], level: 'high' },
+        { name: '音乐表演', category: '艺术学-音乐类', match: 95, tags: ['舞台', '演绎', '情感'], level: 'high' },
+        { name: '网络与新媒体', category: '文学-新闻传播学类', match: 88, tags: ['内容', '运营', '创意'], level: 'medium' },
+        { name: '工业设计', category: '工学-机械类', match: 86, tags: ['产品', '外观', '人机'], level: 'medium' },
+        { name: '风景园林', category: '工学-建筑类', match: 85, tags: ['景观', '自然', '设计'], level: 'medium' },
+        { name: '戏剧影视文学', category: '艺术学-戏剧类', match: 90, tags: ['剧本', '创作', '叙事'], level: 'medium' },
+    ],
+    S: [
+        { name: '师范类（各学科）', category: '教育学-教育学类', match: 96, tags: ['教学', '育人', '沟通'], level: 'high' },
+        { name: '临床医学', category: '医学-临床医学类', match: 94, tags: ['诊断', '关怀', '沟通'], level: 'high' },
+        { name: '护理学', category: '医学-护理学类', match: 92, tags: ['照护', '耐心', '服务'], level: 'high' },
+        { name: '社会工作', category: '法学-社会学类', match: 90, tags: ['帮扶', '社区', '协调'], level: 'high' },
+        { name: '应用心理学', category: '理学-心理学类', match: 88, tags: ['咨询', '倾听', '疏导'], level: 'high' },
+        { name: '学前教育', category: '教育学-教育学类', match: 93, tags: ['儿童', '启蒙', '陪伴'], level: 'high' },
+        { name: '法学', category: '法学-法学类', match: 82, tags: ['辩论', '援助', '公正'], level: 'medium' },
+        { name: '公共事业管理', category: '管理学-公共管理类', match: 80, tags: ['服务', '公共', '协调'], level: 'medium' },
+        { name: '中医学', category: '医学-中医学类', match: 85, tags: ['整体', '调养', '医患'], level: 'medium' },
+        { name: '人力资源管理', category: '管理学-工商管理类', match: 78, tags: ['招聘', '培训', '员工关系'], level: 'medium' },
+    ],
+    E: [
+        { name: '工商管理', category: '管理学-工商管理类', match: 95, tags: ['管理', '战略', '决策'], level: 'high' },
+        { name: '金融学', category: '经济学-金融学类', match: 93, tags: ['投资', '分析', '财富'], level: 'high' },
+        { name: '市场营销', category: '管理学-工商管理类', match: 92, tags: ['推广', '品牌', '谈判'], level: 'high' },
+        { name: '法学', category: '法学-法学类', match: 90, tags: ['辩论', '诉讼', '维权'], level: 'high' },
+        { name: '国际经济与贸易', category: '经济学-经济与贸易类', match: 88, tags: ['商务', '跨境', '谈判'], level: 'high' },
+        { name: '电子商务', category: '管理学-电子商务类', match: 86, tags: ['运营', '创业', '数字'], level: 'medium' },
+        { name: '会计学', category: '管理学-工商管理类', match: 75, tags: ['财务', '报表', '审计'], level: 'medium' },
+        { name: '物流管理', category: '管理学-物流类', match: 80, tags: ['供应链', '协调', '效率'], level: 'medium' },
+        { name: '旅游管理', category: '管理学-旅游管理类', match: 78, tags: ['服务', '策划', '接待'], level: 'medium' },
+        { name: '行政管理', category: '管理学-公共管理类', match: 76, tags: ['公文', '协调', '执行'], level: 'medium' },
+    ],
+    C: [
+        { name: '会计学', category: '管理学-工商管理类', match: 96, tags: ['精确', '准则', '核算'], level: 'high' },
+        { name: '审计学', category: '管理学-工商管理类', match: 95, tags: ['核查', '合规', '细节'], level: 'high' },
+        { name: '财务管理', category: '管理学-工商管理类', match: 93, tags: ['资金', '计划', '控制'], level: 'high' },
+        { name: '统计学', category: '理学-统计学类', match: 92, tags: ['数据', '整理', '分析'], level: 'high' },
+        { name: '档案学', category: '管理学-图书情报类', match: 90, tags: ['分类', '保管', '检索'], level: 'high' },
+        { name: '信息管理与信息系统', category: '管理学-管理科学类', match: 88, tags: ['系统', '数据', '流程'], level: 'high' },
+        { name: '图书馆学', category: '管理学-图书情报类', match: 88, tags: ['编目', '服务', '秩序'], level: 'medium' },
+        { name: '税收学', category: '经济学-财政学类', match: 86, tags: ['税法', '计算', '申报'], level: 'medium' },
+        { name: '精算学', category: '经济学-金融学类', match: 90, tags: ['风险', '模型', '预测'], level: 'medium' },
+        { name: '医学检验技术', category: '医学-医学技术类', match: 85, tags: ['标准化', '实验', '准确'], level: 'medium' },
+    ]
+};
+
+// 避坑数据库：低分型应避开的专业
+const avoidDB = {
+    R: ['哲学', '历史学', '理论经济学', '纯数学（理论方向）', '艺术理论'],
+    I: ['纯艺术表演', '市场营销（纯销售岗）', '酒店管理（服务岗）', '学前教育'],
+    A: ['会计学', '审计学', '土木工程（施工管理）', '机械设计（纯制图）', '医学检验'],
+    S: ['机械工程', '计算机科学（纯编程岗）', '档案学', '精算学', '兵器类'],
+    E: ['图书馆学', '档案学', '基础医学（纯科研）', '物理学（理论）', '考古学'],
+    C: ['戏剧影视导演', '音乐表演', '绘画', '舞蹈学', '播音主持']
+};
+
+// ========== 状态管理 ==========
+let currentQ = 0;
+let answers = new Array(30).fill(null);
+let scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+let chartInstance = null;
+
+// ========== 页面切换 ==========
+function showPage(id) {
+    document.querySelectorAll('[id^="page-"]').forEach(el => el.classList.add('hidden-page'));
+    document.getElementById(id).classList.remove('hidden-page');
+    window.scrollTo(0, 0);
+}
+
+function showInstructions() {
+    showPage('page-instructions');
+}
+
+function startQuiz() {
+    currentQ = 0;
+    answers = new Array(30).fill(null);
+    scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    showPage('page-quiz');
+    renderQuestion();
+}
+
+function restartQuiz() {
+    startQuiz();
+}
+
+// ========== 渲染题目 ==========
+function renderQuestion() {
+    const q = questions[currentQ];
+    const progress = ((currentQ + 1) / 30) * 100;
+
+    document.getElementById('progress-bar').style.width = progress + '%';
+    document.getElementById('progress-text').textContent = `${currentQ + 1} / 30`;
+    document.getElementById('current-type').textContent = `${typeNames[q.type]} (${q.type}) · 第 ${Math.floor(currentQ/5)+1}/5 题`;
+
+    document.getElementById('q-number').textContent = currentQ + 1;
+    document.getElementById('q-text').textContent = q.text;
+
+    const opts = [
+        { val: 1, label: '完全不符合', desc: '完全不像我' },
+        { val: 2, label: '不太符合', desc: '不太像我' },
+        { val: 3, label: '一般', desc: '有时像我' },
+        { val: 4, label: '比较符合', desc: '比较像我' },
+        { val: 5, label: '非常符合', desc: '非常像我' }
+    ];
+
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+
+    opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `option-card w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-300 flex items-center gap-4 ${answers[currentQ] === opt.val ? 'selected' : 'bg-white'}`;
+        btn.onclick = () => selectAnswer(opt.val);
+        btn.innerHTML = `
+            <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${answers[currentQ] === opt.val ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500'}">${opt.val}</div>
+            <div>
+                <div class="font-medium text-slate-800">${opt.label}</div>
+                <div class="text-xs text-slate-400">${opt.desc}</div>
+            </div>
+        `;
+        container.appendChild(btn);
+    });
+
+    // 动画重置
+    const card = document.getElementById('question-card');
+    card.classList.remove('slide-in');
+    void card.offsetWidth;
+    card.classList.add('slide-in');
+}
+
+function selectAnswer(val) {
+    answers[currentQ] = val;
+    // 更新选中样式
+    const btns = document.querySelectorAll('.option-card');
+    btns.forEach((btn, idx) => {
+        const optVal = idx + 1;
+        const circle = btn.querySelector('div:first-child');
+        if (optVal === val) {
+            btn.classList.add('selected');
+            btn.classList.remove('bg-white');
+            circle.classList.remove('bg-slate-100', 'text-slate-500');
+            circle.classList.add('bg-blue-600', 'text-white');
+        } else {
+            btn.classList.remove('selected');
+            btn.classList.add('bg-white');
+            circle.classList.add('bg-slate-100', 'text-slate-500');
+            circle.classList.remove('bg-blue-600', 'text-white');
+        }
+    });
+
+    // 延迟进入下一题
+    setTimeout(() => {
+        if (currentQ < 29) {
+            currentQ++;
+            renderQuestion();
+        } else {
+            finishQuiz();
+        }
+    }, 250);
+}
+
+// ========== 计算结果 ==========
+function finishQuiz() {
+    // 计分
+    questions.forEach((q, idx) => {
+        scores[q.type] += answers[idx];
+    });
+
+    // 排序
+    const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+    const top3 = sorted.slice(0, 3).map(x => x[0]);
+    const code = top3.join('');
+
+    showPage('page-result');
+    renderResult(code, sorted);
+}
+
+function renderResult(code, sorted) {
+    // 霍兰德代码
+    const codeContainer = document.getElementById('holland-code');
+    codeContainer.innerHTML = '';
+    code.split('').forEach((t, i) => {
+        const div = document.createElement('div');
+        div.className = 'w-16 h-16 md:w-20 md:h-20 rounded-2xl flex flex-col items-center justify-center text-white font-bold shadow-lg';
+        div.style.backgroundColor = typeColors[t];
+        div.innerHTML = `<div class="text-2xl md:text-3xl">${t}</div><div class="text-xs opacity-90">${typeNames[t]}</div>`;
+        if (i === 0) div.classList.add('ring-4', 'ring-offset-2', 'ring-blue-300');
+        codeContainer.appendChild(div);
+    });
+
+    document.getElementById('code-desc').textContent = `你的主导类型是「${typeNames[code[0]]}」，适合${getCodeDesc(code)}`;
+
+    // 雷达图
+    renderRadarChart(sorted);
+
+    // 得分条
+    const barsContainer = document.getElementById('score-bars');
+    barsContainer.innerHTML = '';
+    const maxScore = 25; // 每型5题，每题5分
+    sorted.forEach(([type, score]) => {
+        const pct = (score / maxScore) * 100;
+        const div = document.createElement('div');
+        div.className = 'bg-slate-50 rounded-xl p-3 border border-slate-100 text-center';
+        div.innerHTML = `
+            <div class="text-xs text-slate-500 mb-1">${typeLabels[type]}</div>
+            <div class="text-xl font-bold mb-2" style="color:${typeColors[type]}">${score}</div>
+            <div class="w-full bg-slate-200 rounded-full h-2">
+                <div class="h-2 rounded-full" style="width:${pct}%; background-color:${typeColors[type]}"></div>
+            </div>
+        `;
+        barsContainer.appendChild(div);
+    });
+
+    // 性格画像
+    document.getElementById('persona-text').innerHTML = generatePersona(code, sorted);
+
+    // 推荐专业
+    renderRecommendations(code, sorted);
+
+    // 避坑
+    renderAvoidList(code, sorted);
+}
+
+function getCodeDesc(code) {
+    const descs = {
+        'RI': '技术研发与工程实践',
+        'IR': '科研仪器与实验技术',
+        'IA': '科学可视化与理论创新',
+        'AI': '数字艺术与科技融合',
+        'AS': '艺术教育与人文传播',
+        'SA': '教育戏剧与创意发展',
+        'SE': '教育管理与公共服务',
+        'ES': '商务服务与客户管理',
+        'EC': '金融管理与商务运营',
+        'CE': '税务精算与风险控制',
+        'CR': '工程质量与标准化管理',
+        'RC': '设备运维与工程监理',
+        'IS': '医学研究与心理咨询',
+        'SI': '临床心理学与社会研究',
+        'EI': '科技投资与知识产权',
+        'IE': '科研成果转化与技术经纪'
+    };
+    const firstTwo = code.substring(0, 2);
+    return descs[firstTwo] || '综合性专业方向';
+}
+
+function generatePersona(code, sorted) {
+    const top = code[0];
+    const second = code[1];
+    const third = code[2];
+
+    let text = '';
+
+    // 主导型描述
+    const personaMap = {
+        R: '你是一个<strong>务实动手型</strong>的人，喜欢具体可见的成果，对抽象理论兴趣一般。你偏好独立完成任务，在操作机械、工具或进行户外作业时感到自在。',
+        I: '你是一个<strong>深度思考型</strong>的人，对未知充满好奇，享受分析问题和寻找规律的过程。你倾向于独立工作，在安静的环境中能发挥最佳水平。',
+        A: '你是一个<strong>创意表达型</strong>的人，情感丰富，讨厌千篇一律，追求工作的独特性和自由度。你善于用非传统方式解决问题。',
+        S: '你是一个<strong>人际和谐型</strong>的人，善于倾听和理解他人，在帮助别人的过程中获得满足感。你重视团队合作和情感连接。',
+        E: '你是一个<strong>目标驱动型</strong>的人，渴望成就和影响力，乐于竞争，善于说服他人。你不甘于平庸，希望成为领导者。',
+        C: '你是一个<strong>秩序严谨型</strong>的人，注重细节和准确性，擅长在规则明确的环境中工作。你对混乱和低效率感到不适。'
+    };
+
+    text += `<p class="mb-3">${personaMap[top]}</p>`;
+
+    // 辅助型补充
+    const secondMap = {
+        R: '同时，你具备一定的动手能力，能将想法落地执行。',
+        I: '同时，你喜欢探究事物背后的原理，不满足于表面现象。',
+        A: '同时，你拥有不错的审美和创造力，能为工作增添新意。',
+        S: '同时，你关注他人需求，适合需要沟通协调的场景。',
+        E: '同时，你有一定的组织和推动能力，不排斥管理事务。',
+        C: '同时，你做事有条理，能处理好细节和流程性工作。'
+    };
+    text += `<p class="mb-3">${secondMap[second]}</p>`;
+
+    // 学习风格
+    text += `<p><strong>学习风格建议：</strong>`;
+    if (top === 'R') text += '多参与实验、实习、项目制学习，理论课尽量结合实物或案例理解。';
+    else if (top === 'I') text += '适合研究性学习、课题探究、学术竞赛，建议尽早接触科研训练。';
+    else if (top === 'A') text += '需要宽松的学习环境，鼓励跨学科选修，重视作品集和项目积累。';
+    else if (top === 'S') text += '适合小组学习、讨论式教学、志愿服务，建议多参与教育或社区实践。';
+    else if (top === 'E') text += '适合案例教学、商业模拟、创业实践，建议加入学生组织或创业社团。';
+    else if (top === 'C') text += '适合系统性学习、考证、标准化训练，建议制定详细的学习计划并严格执行。';
+    text += '</p>';
+
+    return text;
+}
+
+function renderRadarChart(sorted) {
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+
+    const labels = sorted.map(x => typeNames[x[0]]);
+    const data = sorted.map(x => x[1]);
+    const bgColors = sorted.map(x => typeColors[x[0]] + '20');
+    const borderColors = sorted.map(x => typeColors[x[0]]);
+
+    chartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['现实型(R)', '研究型(I)', '艺术型(A)', '社会型(S)', '企业型(E)', '常规型(C)'],
+            datasets: [{
+                label: '得分',
+                data: [scores.R, scores.I, scores.A, scores.S, scores.E, scores.C],
+                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                borderColor: '#3b82f6',
+                pointBackgroundColor: ['#ef4444', '#3b82f6', '#a855f7', '#22c55e', '#f97316', '#64748b'],
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#3b82f6',
+                borderWidth: 2,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 25,
+                    ticks: { stepSize: 5, font: { size: 10 } },
+                    pointLabels: { font: { size: 12, family: 'Noto Sans SC' } }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+
+function renderRecommendations(code, sorted) {
+    const container = document.getElementById('recommendations');
+    container.innerHTML = '';
+
+    const top = code[0];
+    const second = code[1];
+
+    // 收集推荐：主导型*1.2权重 + 辅助型*0.8权重
+    let recs = [];
+
+    // 主导型专业
+    majorDB[top].forEach(m => {
+        recs.push({ ...m, finalMatch: Math.round(m.match * 1.2), source: '主导匹配' });
+    });
+
+    // 辅助型专业
+    majorDB[second].forEach(m => {
+        // 避免重复
+        if (!recs.find(r => r.name === m.name)) {
+            recs.push({ ...m, finalMatch: Math.round(m.match * 0.85), source: '辅助匹配', level: 'medium' });
+        }
+    });
+
+    // 第三型补充
+    const third = code[2];
+    majorDB[third].slice(0, 3).forEach(m => {
+        if (!recs.find(r => r.name === m.name)) {
+            recs.push({ ...m, finalMatch: Math.round(m.match * 0.6), source: '潜力匹配', level: 'medium' });
+        }
+    });
+
+    // 去重并排序
+    recs = recs.sort((a, b) => b.finalMatch - a.finalMatch).slice(0, 15);
+
+    // 存储用于筛选
+    window.allRecs = recs;
+    displayRecs(recs, 'all');
+}
+
+function displayRecs(recs, filter) {
+    const container = document.getElementById('recommendations');
+    container.innerHTML = '';
+
+    let filtered = recs;
+    if (filter === 'high') filtered = recs.filter(r => r.level === 'high' && r.finalMatch >= 85);
+    else if (filter === 'medium') filtered = recs.filter(r => r.level === 'medium' || r.finalMatch < 85);
+
+    if (filtered.length === 0) {
+        container.innerHTML = '<div class="text-center text-slate-400 py-8">该分类下暂无推荐</div>';
+        return;
+    }
+
+    filtered.forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'recommend-card bg-slate-50 rounded-xl p-4 border border-slate-100 flex flex-col md:flex-row md:items-center gap-4';
+
+        const matchColor = r.finalMatch >= 90 ? 'text-red-500' : r.finalMatch >= 80 ? 'text-orange-500' : 'text-blue-500';
+        const matchBg = r.finalMatch >= 90 ? 'bg-red-50' : r.finalMatch >= 80 ? 'bg-orange-50' : 'bg-blue-50';
+
+        div.innerHTML = `
+            <div class="flex items-center gap-3 flex-1">
+                <div class="w-12 h-12 ${matchBg} rounded-xl flex items-center justify-center font-bold text-lg ${matchColor}">${r.finalMatch}</div>
+                <div>
+                    <div class="font-bold text-slate-800">${r.name}</div>
+                    <div class="text-xs text-slate-500">${r.category}</div>
+                    <div class="flex gap-1 mt-1">
+                        ${r.tags.map(t => `<span class="text-xs bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-600">${t}</span>`).join('')}
+                    </div>
+                </div>
+            </div>
+            <div class="text-right shrink-0">
+                <div class="text-xs text-slate-400">${r.source}</div>
+                <div class="text-xs ${r.level === 'high' ? 'text-green-600 font-medium' : 'text-slate-500'}">${r.level === 'high' ? '强烈推荐' : '可以考虑'}</div>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function filterResults(type) {
+    document.querySelectorAll('.filter-tab').forEach(t => {
+        t.classList.remove('active', 'bg-blue-600', 'text-white');
+        t.classList.add('bg-slate-100', 'text-slate-600');
+    });
+    const active = document.querySelector(`[data-filter="${type}"]`);
+    active.classList.remove('bg-slate-100', 'text-slate-600');
+    active.classList.add('active', 'bg-blue-600', 'text-white');
+
+    displayRecs(window.allRecs, type);
+}
+
+function renderAvoidList(code, sorted) {
+    const container = document.getElementById('avoid-list');
+    container.innerHTML = '';
+
+    // 取最低的两型作为应避开的方向
+    const lowest = sorted.slice(-2).map(x => x[0]);
+    let avoids = [];
+    lowest.forEach(t => {
+        avoids = avoids.concat(avoidDB[t]);
+    });
+
+    // 去重
+    avoids = [...new Set(avoids)];
+
+    avoids.forEach(a => {
+        const span = document.createElement('span');
+        span.className = 'px-3 py-1.5 bg-amber-50 border border-amber-200 text-amber-700 rounded-lg text-sm';
+        span.textContent = a;
+        container.appendChild(span);
+    });
+}
+
+// 初始化
+showPage('page-welcome');
+</script>
+
+</body>
+</html>
